@@ -110,9 +110,25 @@ if st.button("🔍 SCAN NOW - Calculate My Risk", use_container_width=True):
     
             st.markdown(f"### <span style='color:{color}'>{verdict}</span>", unsafe_allow_html=True)
             for r in reasons: st.write(r)
-            st.line_chart(close.tail(100))
+            # --- HEIKEN-ASHI CHART ---
+ha_close = (df['Open'] + df['High'] + df['Low'] + df['Close']) / 4
+ha_open = [df['Open'].iloc[0]]
+for i in range(1, len(df)):
+    ha_open.append((ha_open[-1] + ha_close.iloc[i-1]) / 2)
+ha_open = pd.Series(ha_open, index=df.index)
+ha_high = pd.concat([df['High'], ha_open, ha_close], axis=1).max(axis=1)
+ha_low = pd.concat([df['Low'], ha_open, ha_close], axis=1).min(axis=1)
+
+import plotly.graph_objects as go
+fig_ha = go.Figure(data=[go.Candlestick(
+    x=df.index,
+    open=ha_open, high=ha_high, low=ha_low, close=ha_close,
+    increasing_line_color='#8aff00', decreasing_line_color='#ff2d2d'
+)])
+fig_ha.update_layout(title="Heiken-Ashi - Smooth Trend", height=350, template="plotly_dark", xaxis_rangeslider_visible=False)
+st.plotly_chart(fig_ha, use_container_width=True)
             st.markdown("---")
             st.markdown("**🛡️ RISK AGENT:**")
             if "WAIT" in verdict: st.write("Protect capital. Best trade is no trade.")
             else: st.write(f"Calculated risk in {mode}. Risk only what you can afford.")
-            st.caption("4GENT - eRichmond | Education | Not financial advice")
+            st.caption("4GENT - Richmond | Education | Not financial advice")
