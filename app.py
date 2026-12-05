@@ -25,6 +25,7 @@ st.markdown("""
     </p>
 </div>
 """, unsafe_allow_html=True)
+
 # --- FIX HUGE FONT ---
 st.markdown("""
 <style>
@@ -36,9 +37,9 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 # --- TIMEFRAME SELECTOR ---
-mode = st.selectbox("🎯 Choose Your Battle:", 
-    ["⚡ SCALP (15m) - Quick In & Out", 
-     "📅 DAY TRADE (1h) - Trades Today", 
+mode = st.selectbox("🎯 Choose Your Battle:",
+    ["⚡ SCALP (15m) - Quick In & Out",
+     "📅 DAY TRADE (1h) - Trades Today",
      "🌊 SWING (Daily) - Hold a Few Days"])
 
 if "SCALP" in mode:
@@ -81,54 +82,79 @@ if st.button("🔍 SCAN NOW - Calculate My Risk", use_container_width=True):
             vol = float(df['Volume'].iloc[-1]) if 'Volume' in df else 0
             avg_vol = float(df['Volume'].rolling(20).mean().iloc[-1]) if 'Volume' in df else 1
             vol_ok = vol > avg_vol
-            
+
             score = 0
             reasons = []
-            if price > ma20: score+=25; reasons.append("✅ Price above MA20 - Uptrend")
-            else: reasons.append("❌ Price below MA20 - Downtrend")
-            if ma20 > ma50: score+=20; reasons.append("✅ Short trend stronger than long trend")
-            else: reasons.append("❌ Long trend still stronger")
-            if curr_rsi < rsi_buy: score+=25; reasons.append(f"✅ RSI {curr_rsi:.1f} - Oversold, good value")
-            elif curr_rsi > rsi_sell: reasons.append(f"❌ RSI {curr_rsi:.1f} - Overbought, too expensive")
-            else: score+=10; reasons.append(f"⚠️ RSI {curr_rsi:.1f} - Neutral zone")
-            if vol_ok: score+=15; reasons.append("✅ Volume Strong - Real buyers")
-            else: reasons.append("❌ Volume Low - Weak move")
+            if price > ma20:
+                score += 25
+                reasons.append("✅ Price above MA20 - Uptrend")
+            else:
+                reasons.append("❌ Price below MA20 - Downtrend")
+            if ma20 > ma50:
+                score += 20
+                reasons.append("✅ Short trend stronger than long trend")
+            else:
+                reasons.append("❌ Long trend still stronger")
+            if curr_rsi < rsi_buy:
+                score += 25
+                reasons.append(f"✅ RSI {curr_rsi:.1f} - Oversold, good value")
+            elif curr_rsi > rsi_sell:
+                reasons.append(f"❌ RSI {curr_rsi:.1f} - Overbought, too expensive")
+            else:
+                score += 10
+                reasons.append(f"⚠️ RSI {curr_rsi:.1f} - Neutral zone")
+            if vol_ok:
+                score += 15
+                reasons.append("✅ Volume Strong - Real buyers")
+            else:
+                reasons.append("❌ Volume Low - Weak move")
             if "SCALP" in mode:
                 # Scalp is stricter - need high score
-                if score >= 70: verdict, color = "✅ SCALP - GO", "green"
-                elif score >= 50: verdict, color = "⚠️ SCALP - RISKY, SMALL SIZE", "orange"
-                else: verdict, color = "🛑 WAIT - NO SCALP", "red"
+                if score >= 70:
+                    verdict, color = "✅ SCALP - GO", "green"
+                elif score >= 50:
+                    verdict, color = "⚠️ SCALP - RISKY, SMALL SIZE", "orange"
+                else:
+                    verdict, color = "🛑 WAIT - NO SCALP", "red"
             else:
-                if score >= 70: verdict, color = "✅ STRONG BUY", "green"
-                elif score >= 50: verdict, color = "⚠️ CAUTIOUS - SMALL SIZE", "orange"
-                else: verdict, color = "🛑 WAIT - NO TRADE", "red"
+                if score >= 70:
+                    verdict, color = "✅ STRONG BUY", "green"
+                elif score >= 50:
+                    verdict, color = "⚠️ CAUTIOUS - SMALL SIZE", "orange"
+                else:
+                    verdict, color = "🛑 WAIT - NO TRADE", "red"
 
             col1, col2 = st.columns(2)
             col1.metric("Price", f"{price:,.2f}")
             col1.metric("4GENT Score", f"{score}/100")
             col2.metric("RSI (14)", f"{curr_rsi:.1f}")
-    
-            st.markdown(f"### <span style='color:{color}'>{verdict}</span>", unsafe_allow_html=True)
-            for r in reasons: st.write(r)
-            # --- HEIKEN-ASHI CHART ---
-ha_close = (df['Open'] + df['High'] + df['Low'] + df['Close']) / 4
-ha_open = [df['Open'].iloc[0]]
-for i in range(1, len(df)):
-    ha_open.append((ha_open[-1] + ha_close.iloc[i-1]) / 2)
-ha_open = pd.Series(ha_open, index=df.index)
-ha_high = pd.concat([df['High'], ha_open, ha_close], axis=1).max(axis=1)
-ha_low = pd.concat([df['Low'], ha_open, ha_close], axis=1).min(axis=1)
 
-import plotly.graph_objects as go
-fig_ha = go.Figure(data=[go.Candlestick(
-    x=df.index,
-    open=ha_open, high=ha_high, low=ha_low, close=ha_close,
-    increasing_line_color='#8aff00', decreasing_line_color='#ff2d2d'
-)])
-fig_ha.update_layout(title="Heiken-Ashi - Smooth Trend", height=350, template="plotly_dark", xaxis_rangeslider_visible=False)
-st.plotly_chart(fig_ha, use_container_width=TrueTr
-st.markdown("---")
-st.markdown("**🛡️ RISK AGENT:**")
-if "WAIT" in verdict: st.write("Protect capital. Best trade is no trade.")
-else: st.write(f"Calculated risk in {mode}. Risk only what you can affoafford
-st.caption("4GENT - Richmond | Education | Not financial advice")
+            st.markdown(f"### <span style='color:{color}'>{verdict}</span>", unsafe_allow_html=True)
+            for r in reasons:
+                st.write(r)
+
+            # --- HEIKEN-ASHI CHART ---
+            ha_close = (df['Open'] + df['High'] + df['Low'] + df['Close']) / 4
+            ha_open = [df['Open'].iloc[0]]
+            for i in range(1, len(df)):
+                ha_open.append((ha_open[-1] + ha_close.iloc[i-1]) / 2)
+            ha_open = pd.Series(ha_open, index=df.index)
+            ha_high = pd.concat([df['High'], ha_open, ha_close], axis=1).max(axis=1)
+            ha_low = pd.concat([df['Low'], ha_open, ha_close], axis=1).min(axis=1)
+
+            import plotly.graph_objects as go
+            fig_ha = go.Figure(data=[go.Candlestick(
+                x=df.index,
+                open=ha_open, high=ha_high, low=ha_low, close=ha_close,
+                increasing_line_color='#8aff00', decreasing_line_color='#ff2d2d'
+            )])
+            fig_ha.update_layout(title="Heiken-Ashi - Smooth Trend", height=350, template="plotly_dark", xaxis_rangeslider_visible=False)
+            st.plotly_chart(fig_ha, use_container_width=True)
+
+            st.markdown("---")
+            st.markdown("**🛡️ RISK AGENT:**")
+            if "WAIT" in verdict:
+                st.write("Protect capital. Best trade is no trade.")
+            else:
+                st.write(f"Calculated risk in {mode}. Risk only what you can afford.")
+            st.caption("4GENT - Richmond | Education | Not financial advice")
