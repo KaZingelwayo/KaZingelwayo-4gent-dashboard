@@ -25,6 +25,15 @@ st.markdown("""
     </p>
 </div>
 """, unsafe_allow_html=True)
+# --- FIX HUGE FONT ---
+st.markdown("""
+<style>
+    div[data-testid="stMetricValue"] {font-size: 20px !important;}
+    div[data-testid="stMetricLabel"] {font-size: 13px !important;}
+    h2 {font-size: 20px !important;}
+    h3 {font-size: 18px !important;}
+</style>
+""", unsafe_allow_html=True)
 
 # --- TIMEFRAME SELECTOR ---
 mode = st.selectbox("🎯 Choose Your Battle:", 
