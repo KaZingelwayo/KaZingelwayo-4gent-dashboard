@@ -107,7 +107,7 @@ if st.button("🔍 SCAN NOW - Calculate My Risk", use_container_width=True):
             col1.metric("Price", f"{price:,.2f}")
             col1.metric("4GENT Score", f"{score}/100")
             col2.metric("RSI (14)", f"{curr_rsi:.1f}")
-            col2.metric("Mode", label)
+    
             st.markdown(f"### <span style='color:{color}'>{verdict}</span>", unsafe_allow_html=True)
             for r in reasons: st.write(r)
             st.line_chart(close.tail(100))
