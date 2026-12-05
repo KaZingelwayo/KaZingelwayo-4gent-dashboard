@@ -54,8 +54,6 @@ else:
     rsi_buy, rsi_sell = 30, 70
     label = "SWING MODE - Patient"
 
-st.info(f"**{label}** | Interval: {interval} | Real Yahoo Finance Data")
-
 asset = st.selectbox("Select Asset:", ["EUR/USD (Euro)", "BTC-USD (Bitcoin)", "XAU/USD (Gold)", "USD/ZAR (Dollar/Rand)", "GBP/USD (Pound)"])
 symbols = {"EUR/USD (Euro)":"EURUSD=X", "BTC-USD (Bitcoin)":"BTC-USD", "XAU/USD (Gold)":"GC=F", "USD/ZAR (Dollar/Rand)":"USDZAR=X", "GBP/USD (Pound)":"GBPUSD=X"}
 symbol = symbols[asset]
@@ -115,6 +113,6 @@ if st.button("🔍 SCAN NOW - Calculate My Risk", use_container_width=True):
             st.line_chart(close.tail(100))
             st.markdown("---")
             st.markdown("**🛡️ RISK AGENT:**")
-            if "WAIT" in verdict: st.write("Protect capital. Best trade is no trade. Your R100 stays safe.")
-            else: st.write(f"Calculated risk in {mode}. Risk only what you can afford. If it goes wrong, cut it. Protect the R100 first.")
-            st.caption("4GENT - eRichmond | Testing Phase | Not financial advice")
+            if "WAIT" in verdict: st.write("Protect capital. Best trade is no trade.")
+            else: st.write(f"Calculated risk in {mode}. Risk only what you can afford.")
+            st.caption("4GENT - eRichmond | Education | Not financial advice")
