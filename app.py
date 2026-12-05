@@ -6,8 +6,23 @@ import numpy as np
 st.set_page_config(page_title="4GENT", page_icon="🛡️", layout="wide")
 
 st.markdown("""
-<h1 style='text-align:center;'>🛡️ 4GENT</h1>
-<p style='text-align:center;'><b>Protect the R100, Grow the R100</b><br>Not a guess. A calculated risk.</p>
+<div style='
+    background: linear-gradient(90deg, #0a4d2e 0%, #0a2a4a 50%, #1a4aff 100%);
+    border: 3px solid #8aff00;
+    border-radius: 25px;
+    padding: 40px 20px;
+    text-align: center;
+'>
+    <h1 style='color:#8aff00; font-size:70px; line-height:1.1; margin:0;'>
+        💸 4GENT - THE<br>DASHBOARD
+    </h1>
+    <p style='color:white; font-size:24px; margin-top:25px;'>
+        By KaZingelwayo | Built eRichmond | Fetch YOUR data
+    </p>
+    <p style='color:#8aff00; font-size:24px; margin-top:25px; margin-bottom:0;'>
+        Protect the R100, Grow the R100
+    </p>
+</div>
 """, unsafe_allow_html=True)
 
 # --- TIMEFRAME SELECTOR ---
