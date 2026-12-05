@@ -27,8 +27,8 @@ st.markdown("""
 st.markdown("""
 <div class="money-banner">
     <h1>💸 4GENT - THE DASHBOARD</h1>
-    <p>By KaZingelwayo Ndlovu | Built in Durban | Fetch your own data</p>
-    <p style="color:#A3E635;">LIME • BLUE • GREY • MANDELA GREEN - Protect the R100, Grow the R100</p>
+    <p>By KaZingelwayo | Built eRichmond | Fetch YOUR data</p>
+    <p style="color:#A3E635;">Protect the R100, Grow the R100</p>
 </div>
 """, unsafe_allow_html=True)
 
