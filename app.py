@@ -129,6 +129,6 @@ fig_ha.update_layout(title="Heiken-Ashi - Smooth Trend", height=350, template="p
 st.plotly_chart(fig_ha, use_container_width=TrueTr
 st.markdown("---")
 st.markdown("**🛡️ RISK AGENT:**")
-if "WAIT" in verdict: st.write("Protect capital. Best trade is no tradtrade
+if "WAIT" in verdict: st.write("Protect capital. Best trade is no trade.")
 else: st.write(f"Calculated risk in {mode}. Risk only what you can affoafford
 st.caption("4GENT - Richmond | Education | Not financial advice")
