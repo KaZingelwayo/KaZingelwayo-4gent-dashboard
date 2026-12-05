@@ -1,4 +1,4 @@
-import streamlit as st
+st streamlit as st
 import yfinance as yf
 import pandas as pd
 import numpy as np
@@ -126,9 +126,9 @@ fig_ha = go.Figure(data=[go.Candlestick(
     increasing_line_color='#8aff00', decreasing_line_color='#ff2d2d'
 )])
 fig_ha.update_layout(title="Heiken-Ashi - Smooth Trend", height=350, template="plotly_dark", xaxis_rangeslider_visible=False)
-st.plotly_chart(fig_ha, use_container_width=True)
-            st.markdown("---")
-            st.markdown("**🛡️ RISK AGENT:**")
-            if "WAIT" in verdict: st.write("Protect capital. Best trade is no trade.")
-            else: st.write(f"Calculated risk in {mode}. Risk only what you can afford.")
-            st.caption("4GENT - Richmond | Education | Not financial advice")
+st.plotly_chart(fig_ha, use_container_width=TrueTr
+st.markdown("---")
+st.markdown("**🛡️ RISK AGENT:**")
+if "WAIT" in verdict: st.write("Protect capital. Best trade is no tradtrade
+else: st.write(f"Calculated risk in {mode}. Risk only what you can affoafford
+st.caption("4GENT - Richmond | Education | Not financial advice")
