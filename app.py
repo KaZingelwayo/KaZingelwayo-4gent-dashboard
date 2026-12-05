@@ -1,95 +1,95 @@
-# app.py - 4GENT v2 - KaZingelwayo Edition
 import streamlit as st
 import yfinance as yf
 import pandas as pd
-import matplotlib.pyplot as plt
+import numpy as np
 
-st.set_page_config(page_title="4GENT - KaZingelwayo Dashboard", page_icon="💸", layout="wide")
-
-st.markdown("""
-<style>
-    .main { background-color: #F3F4F6; }
-    .money-banner {
-        background: linear-gradient(90deg, #14532D 0%, #1F2937 50%, #2563EB 100%);
-        padding: 25px; border-radius: 15px; color: white;
-        text-align: center; border: 2px solid #A3E635;
-    }
-    .money-banner h1 { color: #A3E635 !important; font-size: 38px; margin: 0; }
-    .money-banner p { color: #E5E7EB; font-size: 15px; }
-    .stButton > button {
-        background-color: #A3E635 !important; color: #1F2937 !important;
-        font-weight: bold !important; font-size: 18px !important;
-        border-radius: 12px !important; border: none !important; width: 100%;
-    }
-</style>
-""", unsafe_allow_html=True)
+st.set_page_config(page_title="4GENT", page_icon="🛡️", layout="wide")
 
 st.markdown("""
-<div class="money-banner">
-    <h1>💸 4GENT - THE DASHBOARD</h1>
-    <p>By KaZingelwayo | Built eRichmond | Fetch YOUR data</p>
-    <p style="color:#A3E635;">Protect the R100, Grow the R100</p>
-</div>
+<h1 style='text-align:center;'>🛡️ 4GENT</h1>
+<p style='text-align:center;'><b>Protect the R100, Grow the R100</b><br>Not a guess. A calculated risk.</p>
 """, unsafe_allow_html=True)
 
-st.write("")
-symbol_map = {
-    "💶 Euro / Dollar (Forex)": "EURUSD=X",
-    "₿ Bitcoin (BTC)": "BTC-USD",
-    "🥇 Gold": "GC=F",
-    "🇿🇦 Dollar / Rand": "USDZAR=X",
-    "🍎 Apple": "AAPL",
-    "📈 S&P 500": "^GSPC",
-}
-choice = st.selectbox("Pick a market to scan:", list(symbol_map.keys()))
-symbol = symbol_map[choice]
+# --- TIMEFRAME SELECTOR ---
+mode = st.selectbox("🎯 Choose Your Battle:", 
+    ["⚡ SCALP (15m) - Quick In & Out", 
+     "📅 DAY TRADE (1h) - Trades Today", 
+     "🌊 SWING (Daily) - Hold a Few Days"])
 
-if st.button("🔍 SCAN NOW - 4GENT"):
-    with st.spinner("Scout is fetching..."):
-        df = yf.download(symbol, period="30d", interval="1h", progress=False, auto_adjust=True)
-        if isinstance(df.columns, pd.MultiIndex):
-            df.columns = df.columns.get_level_values(0)
-        delta = df['Close'].diff()
-        gain = (delta.where(delta > 0, 0)).rolling(14).mean()
-        loss = (-delta.where(delta < 0, 0)).rolling(14).mean()
-        df['RSI'] = 100 - (100 / (1 + (gain/loss)))
-        df['MA20'] = df['Close'].rolling(20).mean()
-        df['MA50'] = df['Close'].rolling(50).mean()
-        df['Vol_Avg'] = df['Volume'].rolling(20).mean()
-        last = df.iloc[-1]
-        price = float(last['Close']); rsi = float(last['RSI'])
-        ma20 = float(last['MA20']); ma50 = float(last['MA50'])
-        score = 0; reasons = []
-        if price > ma50: score += 30; reasons.append("✅ Price > MA50 Uptrend")
-        else: reasons.append("❌ Price < MA50 Downtrend")
-        if price > ma20: score += 20; reasons.append("✅ Price > MA20 Strength")
-        else: reasons.append("❌ Price < MA20 Weak")
-        if 40 < rsi < 70: score += 25; reasons.append(f"✅ RSI {rsi:.1f} Healthy")
-        else: reasons.append(f"❌ RSI {rsi:.1f} Extreme")
-        if float(last['Volume']) > float(last['Vol_Avg']): score += 25; reasons.append("✅ Volume High")
-        else: reasons.append("❌ Volume Low")
-        fig, ax = plt.subplots(2, 1, figsize=(10, 6))
-        ax[0].plot(df.index, df['Close'], label='Price', color='#14532D', linewidth=2)
-        ax[0].plot(df.index, df['MA20'], label='MA20', color='#2563EB', linestyle='--')
-        ax[0].plot(df.index, df['MA50'], label='MA50', color='#A3E635', linestyle='--', linewidth=2)
-        ax[0].set_title(f"{choice} - 4GENT Chart"); ax[0].legend(); ax[0].grid(True, alpha=0.3)
-        ax[1].plot(df.index, df['RSI'], label='RSI', color='#2563EB', linewidth=2)
-        ax[1].axhline(70, color='red', linestyle='--'); ax[1].axhline(30, color='#A3E635', linestyle='--', linewidth=2)
-        ax[1].set_ylim(0, 100); ax[1].legend(); ax[1].grid(True, alpha=0.3)
-        plt.tight_layout(); st.pyplot(fig)
-        st.subheader(f"Score: {score}/100")
-        for r in reasons: st.write(r)
-        st.write(f"Price: {price:.2f} | MA20: {ma20:.2f} | MA50: {ma50:.2f} | RSI: {rsi:.1f}")
-        if score >= 70 and price > ma50:
-            st.success(f"🟢 BUY NOW - Score {score}")
-            st.write(f"Stop Loss: {price*0.99:.4f} | Take Profit: {price*1.02:.4f} | Risk R100 to win R200")
-        elif score >= 70 and price < ma50:
-            st.error(f"🔴 SELL NOW - Score {score}")
-        else:
-            st.warning(f"⚪ WAIT - NO TRADE - Score {score}")
-            st.write("Risk agent says: Protect capital. Best trade is no trade.")
+if "SCALP" in mode:
+    interval, period = "15m", "5d"
+    rsi_buy, rsi_sell = 35, 65
+    label = "SCALP MODE - Fast, Strict"
+elif "DAY" in mode:
+    interval, period = "1h", "1mo"
+    rsi_buy, rsi_sell = 30, 70
+    label = "DAY TRADE MODE"
 else:
-    st.info("👆 Pick a market, then press SCAN NOW.")
+    interval, period = "1d", "6mo"
+    rsi_buy, rsi_sell = 30, 70
+    label = "SWING MODE - Patient"
 
-st.write("---")
-st.caption("4GENT by KaZingelwayo Ndlovu | Data: Yahoo Finance | Education only, not financial advice")
+st.info(f"**{label}** | Interval: {interval} | Real Yahoo Finance Data")
+
+asset = st.selectbox("Select Asset:", ["EUR/USD (Euro)", "BTC-USD (Bitcoin)", "XAU/USD (Gold)", "USD/ZAR (Dollar/Rand)", "GBP/USD (Pound)"])
+symbols = {"EUR/USD (Euro)":"EURUSD=X", "BTC-USD (Bitcoin)":"BTC-USD", "XAU/USD (Gold)":"GC=F", "USD/ZAR (Dollar/Rand)":"USDZAR=X", "GBP/USD (Pound)":"GBPUSD=X"}
+symbol = symbols[asset]
+
+if st.button("🔍 SCAN NOW - Calculate My Risk", use_container_width=True):
+    with st.spinner(f"Pulling real {interval} candles for {asset}..."):
+        df = yf.download(symbol, period=period, interval=interval, progress=False)
+        if df.empty:
+            st.error("Market closed or no data. For Forex, try Mon-Fri. BTC works 24/7.")
+        else:
+            if isinstance(df.columns, pd.MultiIndex):
+                df.columns = df.columns.get_level_values(0)
+            close = df['Close']
+            # RSI
+            delta = close.diff()
+            gain = delta.where(delta>0, 0).rolling(14).mean()
+            loss = -delta.where(delta<0, 0).rolling(14).mean()
+            rs = gain / loss.replace(0, 0.0001)
+            rsi = 100 - (100/(1+rs))
+            curr_rsi = float(rsi.iloc[-1])
+            price = float(close.iloc[-1])
+            ma20 = float(close.rolling(20).mean().iloc[-1])
+            ma50 = float(close.rolling(50).mean().iloc[-1]) if len(close)>50 else ma20
+            # Volume
+            vol = float(df['Volume'].iloc[-1]) if 'Volume' in df else 0
+            avg_vol = float(df['Volume'].rolling(20).mean().iloc[-1]) if 'Volume' in df else 1
+            vol_ok = vol > avg_vol
+            
+            score = 0
+            reasons = []
+            if price > ma20: score+=25; reasons.append("✅ Price above MA20 - Uptrend")
+            else: reasons.append("❌ Price below MA20 - Downtrend")
+            if ma20 > ma50: score+=20; reasons.append("✅ Short trend stronger than long trend")
+            else: reasons.append("❌ Long trend still stronger")
+            if curr_rsi < rsi_buy: score+=25; reasons.append(f"✅ RSI {curr_rsi:.1f} - Oversold, good value")
+            elif curr_rsi > rsi_sell: reasons.append(f"❌ RSI {curr_rsi:.1f} - Overbought, too expensive")
+            else: score+=10; reasons.append(f"⚠️ RSI {curr_rsi:.1f} - Neutral zone")
+            if vol_ok: score+=15; reasons.append("✅ Volume Strong - Real buyers")
+            else: reasons.append("❌ Volume Low - Weak move")
+            if "SCALP" in mode:
+                # Scalp is stricter - need high score
+                if score >= 70: verdict, color = "✅ SCALP - GO", "green"
+                elif score >= 50: verdict, color = "⚠️ SCALP - RISKY, SMALL SIZE", "orange"
+                else: verdict, color = "🛑 WAIT - NO SCALP", "red"
+            else:
+                if score >= 70: verdict, color = "✅ STRONG BUY", "green"
+                elif score >= 50: verdict, color = "⚠️ CAUTIOUS - SMALL SIZE", "orange"
+                else: verdict, color = "🛑 WAIT - NO TRADE", "red"
+
+            col1, col2 = st.columns(2)
+            col1.metric("Price", f"{price:,.2f}")
+            col1.metric("4GENT Score", f"{score}/100")
+            col2.metric("RSI (14)", f"{curr_rsi:.1f}")
+            col2.metric("Mode", label)
+            st.markdown(f"### <span style='color:{color}'>{verdict}</span>", unsafe_allow_html=True)
+            for r in reasons: st.write(r)
+            st.line_chart(close.tail(100))
+            st.markdown("---")
+            st.markdown("**🛡️ RISK AGENT:**")
+            if "WAIT" in verdict: st.write("Protect capital. Best trade is no trade. Your R100 stays safe.")
+            else: st.write(f"Calculated risk in {mode}. Risk only what you can afford. If it goes wrong, cut it. Protect the R100 first.")
+            st.caption("4GENT - eRichmond | Testing Phase | Not financial advice")
