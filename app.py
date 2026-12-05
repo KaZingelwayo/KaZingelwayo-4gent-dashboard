@@ -8,18 +8,19 @@ st.set_page_config(page_title="4GENT", page_icon="🛡️", layout="wide")
 st.markdown("""
 <div style='
     background: linear-gradient(90deg, #0a4d2e 0%, #0a2a4a 50%, #1a4aff 100%);
-    border: 3px solid #8aff00;
-    border-radius: 25px;
-    padding: 40px 20px;
+    border: 2px solid #8aff00;
+    border-radius: 18px;
+    padding: 22px 12px;
     text-align: center;
+    margin-bottom: 15px;
 '>
-    <h1 style='color:#8aff00; font-size:70px; line-height:1.1; margin:0;'>
-        💸 4GENT - THE<br>DASHBOARD
+    <h1 style='color:#8aff00; font-size:44px; line-height:1.05; margin:0; font-weight:800;'>
+        💸 4GENT - THE DASHBOARD
     </h1>
-    <p style='color:white; font-size:24px; margin-top:25px;'>
+    <p style='color:white; font-size:16px; margin-top:14px; margin-bottom:0;'>
         By KaZingelwayo | Built eRichmond | Fetch YOUR data
     </p>
-    <p style='color:#8aff00; font-size:24px; margin-top:25px; margin-bottom:0;'>
+    <p style='color:#8aff00; font-size:16px; margin-top:8px; margin-bottom:0; font-weight:600;'>
         Protect the R100, Grow the R100
     </p>
 </div>
