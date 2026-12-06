@@ -2,6 +2,7 @@ import streamlit as st
 import yfinance as yf
 import pandas as pd
 import numpy as np
+import plotly.graph_objects as go
 
 st.set_page_config(page_title="4GENT", page_icon="🛡️", layout="wide")
 
@@ -70,66 +71,94 @@ if st.button("🔍 SCAN NOW - Calculate My Risk", use_container_width=True):
             close = df['Close']
             # RSI
             delta = close.diff()
-            gain = delta.where(delta>0, 0).rolling(14).mean()
-            loss = -delta.where(delta<0, 0).rolling(14).mean()
+            gain = delta.where(delta > 0, 0).rolling(14).mean()
+            loss = -delta.where(delta < 0, 0).rolling(14).mean()
             rs = gain / loss.replace(0, 0.0001)
-            rsi = 100 - (100/(1+rs))
+            rsi = 100 - (100 / (1 + rs))
             curr_rsi = float(rsi.iloc[-1])
             price = float(close.iloc[-1])
             ma20 = float(close.rolling(20).mean().iloc[-1])
-            ma50 = float(close.rolling(50).mean().iloc[-1]) if len(close)>50 else ma20
+            ma50 = float(close.rolling(50).mean().iloc[-1]) if len(close) > 50 else ma20
             # Volume
             vol = float(df['Volume'].iloc[-1]) if 'Volume' in df else 0
             avg_vol = float(df['Volume'].rolling(20).mean().iloc[-1]) if 'Volume' in df else 1
             vol_ok = vol > avg_vol
 
-            score = 0
+            # --- 4GENT AGENTS: BOTH DIRECTIONS ---
+            buy_score = 0
+            sell_score = 0
             reasons = []
+
+            # 1. Trend - Price vs MA20
             if price > ma20:
-                score += 25
-                reasons.append("✅ Price above MA20 - Uptrend")
+                buy_score += 25
+                reasons.append("✅ Price above MA20 - Uptrend favours BUY")
             else:
-                reasons.append("❌ Price below MA20 - Downtrend")
+                sell_score += 25
+                reasons.append("🔴 Price below MA20 - Downtrend favours SELL")
+
+            # 2. Trend Strength - MA20 vs MA50
             if ma20 > ma50:
-                score += 20
-                reasons.append("✅ Short trend stronger than long trend")
+                buy_score += 20
+                reasons.append("✅ MA20 above MA50 - Short trend stronger up")
             else:
-                reasons.append("❌ Long trend still stronger")
+                sell_score += 20
+                reasons.append("🔴 MA20 below MA50 - Short trend stronger down")
+
+            # 3. RSI
             if curr_rsi < rsi_buy:
-                score += 25
-                reasons.append(f"✅ RSI {curr_rsi:.1f} - Oversold, good value")
+                buy_score += 25
+                reasons.append(f"✅ RSI {curr_rsi:.1f} - Oversold, good value for BUY")
             elif curr_rsi > rsi_sell:
-                reasons.append(f"❌ RSI {curr_rsi:.1f} - Overbought, too expensive")
+                sell_score += 25
+                reasons.append(f"🔴 RSI {curr_rsi:.1f} - Overbought, good value for SELL")
             else:
-                score += 10
+                buy_score += 10
+                sell_score += 10
                 reasons.append(f"⚠️ RSI {curr_rsi:.1f} - Neutral zone")
+
+            # 4. Volume - confirms whichever direction is winning
             if vol_ok:
-                score += 15
-                reasons.append("✅ Volume Strong - Real buyers")
+                if buy_score >= sell_score:
+                    buy_score += 15
+                else:
+                    sell_score += 15
+                reasons.append("✅ Volume Strong - Real move")
             else:
                 reasons.append("❌ Volume Low - Weak move")
-            if "SCALP" in mode:
-                # Scalp is stricter - need high score
-                if score >= 70:
-                    verdict, color = "✅ SCALP - GO", "green"
-                elif score >= 50:
-                    verdict, color = "⚠️ SCALP - RISKY, SMALL SIZE", "orange"
-                else:
-                    verdict, color = "🛑 WAIT - NO SCALP", "red"
-            else:
-                if score >= 70:
-                    verdict, color = "✅ STRONG BUY", "green"
-                elif score >= 50:
-                    verdict, color = "⚠️ CAUTIOUS - SMALL SIZE", "orange"
-                else:
-                    verdict, color = "🛑 WAIT - NO TRADE", "red"
 
-            col1, col2 = st.columns(2)
+            # --- DECIDE DIRECTION ---
+            is_scalp = "SCALP" in mode
+            if buy_score >= sell_score:
+                direction = "BUY"
+                score = buy_score
+                other_score = sell_score
+            else:
+                direction = "SELL"
+                score = sell_score
+                other_score = buy_score
+
+            if score >= 70:
+                if is_scalp:
+                    verdict, color = f"✅ SCALP - {direction} - GO", "green"
+                else:
+                    verdict, color = f"✅ STRONG {direction}", "green"
+            elif score >= 50:
+                if is_scalp:
+                    verdict, color = f"⚠️ SCALP - {direction} - RISKY, SMALL SIZE", "orange"
+                else:
+                    verdict, color = f"⚠️ CAUTIOUS {direction} - SMALL SIZE", "orange"
+            else:
+                verdict, color = "🛑 WAIT - NO TRADE", "red"
+
+            col1, col2, col3 = st.columns(3)
             col1.metric("Price", f"{price:,.2f}")
-            col1.metric("4GENT Score", f"{score}/100")
-            col2.metric("RSI (14)", f"{curr_rsi:.1f}")
+            col1.metric("RSI (14)", f"{curr_rsi:.1f}")
+            col2.metric("BUY Score", f"{buy_score}/85")
+            col3.metric("SELL Score", f"{sell_score}/85")
 
             st.markdown(f"### <span style='color:{color}'>{verdict}</span>", unsafe_allow_html=True)
+            st.write(f"Winning side: **{direction} {score}/85** vs other side {other_score}/85")
             for r in reasons:
                 st.write(r)
 
@@ -142,7 +171,6 @@ if st.button("🔍 SCAN NOW - Calculate My Risk", use_container_width=True):
             ha_high = pd.concat([df['High'], ha_open, ha_close], axis=1).max(axis=1)
             ha_low = pd.concat([df['Low'], ha_open, ha_close], axis=1).min(axis=1)
 
-            import plotly.graph_objects as go
             fig_ha = go.Figure(data=[go.Candlestick(
                 x=df.index,
                 open=ha_open, high=ha_high, low=ha_low, close=ha_close,
@@ -155,6 +183,8 @@ if st.button("🔍 SCAN NOW - Calculate My Risk", use_container_width=True):
             st.markdown("**🛡️ RISK AGENT:**")
             if "WAIT" in verdict:
                 st.write("Protect capital. Best trade is no trade.")
+            elif direction == "BUY":
+                st.write(f"BUY setup in {mode}. Risk only what you can afford.")
             else:
-                st.write(f"Calculated risk in {mode}. Risk only what you can afford.")
+                st.write(f"SELL setup in {mode}. Risk only what you can afford.")
             st.caption("4GENT - Richmond | Education | Not financial advice")
