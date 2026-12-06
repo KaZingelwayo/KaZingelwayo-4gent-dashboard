@@ -46,15 +46,12 @@ mode = st.selectbox("🎯 Choose Your Battle:",
 if "SCALP" in mode:
     interval, period = "15m", "5d"
     rsi_buy, rsi_sell = 35, 65
-    label = "SCALP MODE - Fast, Strict"
 elif "DAY" in mode:
     interval, period = "1h", "1mo"
     rsi_buy, rsi_sell = 30, 70
-    label = "DAY TRADE MODE"
 else:
     interval, period = "1d", "6mo"
     rsi_buy, rsi_sell = 30, 70
-    label = "SWING MODE - Patient"
 
 asset = st.selectbox("Select Asset:", ["EUR/USD (Euro)", "BTC-USD (Bitcoin)", "XAU/USD (Gold)", "USD/ZAR (Dollar/Rand)", "GBP/USD (Pound)"])
 symbols = {"EUR/USD (Euro)":"EURUSD=X", "BTC-USD (Bitcoin)":"BTC-USD", "XAU/USD (Gold)":"GC=F", "USD/ZAR (Dollar/Rand)":"USDZAR=X", "GBP/USD (Pound)":"GBPUSD=X"}
@@ -151,6 +148,21 @@ if st.button("🔍 SCAN NOW - Calculate My Risk", use_container_width=True):
             else:
                 verdict, color = "🛑 WAIT - NO TRADE", "red"
 
+            # --- TP / SL - RISK AGENT ---
+            # ATR = how much it normally moves. SL = 1x ATR, TP = 1.5x ATR (1 : 1.5)
+            high_low = df['High'] - df['Low']
+            high_close = (df['High'] - df['Close'].shift()).abs()
+            low_close = (df['Low'] - df['Close'].shift()).abs()
+            tr = pd.concat([high_low, high_close, low_close], axis=1).max(axis=1)
+            atr = float(tr.rolling(14).mean().iloc[-1])
+
+            if direction == "BUY":
+                sl_price = price - atr
+                tp_price = price + (atr * 1.5)
+            else: # SELL
+                sl_price = price + atr
+                tp_price = price - (atr * 1.5)
+
             col1, col2, col3 = st.columns(3)
             col1.metric("Price", f"{price:,.2f}")
             col1.metric("RSI (14)", f"{curr_rsi:.1f}")
@@ -161,6 +173,15 @@ if st.button("🔍 SCAN NOW - Calculate My Risk", use_container_width=True):
             st.write(f"Winning side: **{direction} {score}/85** vs other side {other_score}/85")
             for r in reasons:
                 st.write(r)
+
+            # --- TP / SL DISPLAY ---
+            st.markdown("---")
+            st.markdown("### 🎯 Trade Plan")
+            c1, c2, c3 = st.columns(3)
+            c1.metric("🎯 Entry", f"{price:,.2f}")
+            c2.metric("🛑 Stop Loss", f"{sl_price:,.2f}")
+            c3.metric("✅ Take Profit", f"{tp_price:,.2f}")
+            st.write(f"Risk: {abs(price - sl_price):,.2f} | Reward: {abs(tp_price - price):,.2f} | Ratio 1 : 1.5 | ATR: {atr:,.2f}")
 
             # --- HEIKEN-ASHI CHART ---
             ha_close = (df['Open'] + df['High'] + df['Low'] + df['Close']) / 4
